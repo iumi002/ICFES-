@@ -1,0 +1,537 @@
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+    /*
+        Este bloque de CSS ha sido ajustado para sobrescribir las reglas
+        de la plantilla de Blogspot y garantizar que el contenido ocupe
+        todo el ancho de la página sin comprimirse.
+    */
+    
+    /* Estilos generales con alta prioridad para forzar el ajuste */
+    body, html {
+        margin: 0 !important;
+        padding: 0 !important;
+        font-family: 'Inter', sans-serif !important;
+        background-color: #FDFBF8 !important;
+        color: #3f3f46 !important;
+    }
+    /* Estilos para el contenedor principal. Se usan selectores más específicos
+       para anular cualquier estilo de la plantilla. */
+    .page-container-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+    
+    .nav-button {
+        transition: all 0.3s ease;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+    }
+    .nav-button.active {
+        border-bottom-color: #0d9488;
+        color: #0d9488;
+        font-weight: 600;
+    }
+    .content-section {
+        display: none;
+    }
+    .content-section.active {
+        display: block;
+    }
+    .plan-day-btn {
+        transition: all 0.3s ease;
+    }
+    .plan-day-btn.active {
+        background-color: #0d9488;
+        color: white;
+    }
+    .tool-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .tool-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+    .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 350px;
+        max-height: 400px;
+    }
+    @media (min-width: 768px) {
+        .chart-container {
+            height: 400px;
+        }
+    }
+    .video-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+    .video-item {
+        background-color: #f9fafb;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    }
+    .video-item iframe {
+        width: 100%;
+        height: 180px;
+    }
+</style>
+
+<div class="page-container-wrapper container mx-auto px-4 py-8">
+
+    <header class="text-center mb-8">
+        <h1 class="text-4xl font-bold text-teal-700">Centro de Mando ICFES</h1>
+        <p class="text-lg text-gray-600 mt-2">Tu ruta de preparación para Psicología en Univalle</p>
+    </header>
+
+    <nav class="flex justify-center border-b border-gray-200 mb-8 flex-wrap">
+        <button data-target="meta" class="nav-button active px-4 py-3 text-sm md:text-base">🎯 Mi Meta</button>
+        <button data-target="plan" class="nav-button px-4 py-3 text-sm md:text-base">🗓️ Plan de Ataque</button>
+        <button data-target="herramientas" class="nav-button px-4 py-3 text-sm md:text-base">🛠️ Caja de Herramientas</button>
+        <button data-target="recursos" class="nav-button px-4 py-3 text-sm md:text-base">🔗 Recursos Clave</button>
+        <button data-target="zen" class="nav-button px-4 py-3 text-sm md:text-base">🧘‍♀️ Modo Zen</button>
+    </nav>
+
+    <main>
+        <section id="meta" class="content-section active">
+            <div class="bg-white p-6 rounded-lg shadow-sm text-center">
+                <h2 class="text-2xl font-bold text-teal-800 mb-4">El Puntaje Clave: Psicología Univalle</h2>
+                <p class="text-gray-600 mb-6 max-w-2xl mx-auto">Para entrar a Psicología en la Universidad del Valle (sede Meléndez), el puntaje promedio de los admitidos ha sido de **364.65**.[1] Recuerda que es un promedio, ¡así que vamos a apuntar alto para asegurar tu cupo! Un buen desempeño en todas las áreas es clave.</p>
+
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="flex flex-col justify-center items-center p-6 bg-teal-50 rounded-lg">
+                        <p class="text-lg text-teal-700">Puntaje Promedio Objetivo</p>
+                        <p class="text-7xl font-bold text-teal-600 my-4">365</p>
+                        <div class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm">
+                            Promedio en Matemáticas: **74.17** [1]
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4 text-gray-700">Distribución de Preguntas del Examen [2]</h3>
+                        <div class="chart-container">
+                            <canvas id="questionsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-left">
+                    <h3 class="text-xl font-bold text-teal-800 mb-3">Temas Específicos por Área</h3>
+                    <p class="text-gray-600">A continuación, se detallan los temas más recurrentes que debes repasar en cada materia. Concentra tu energía en estos conceptos clave para optimizar tu estudio.</p>
+                    <ul class="list-disc list-inside space-y-2 mt-4 text-gray-700">
+                        <li>**Lectura Crítica:** Comprensión de textos continuos (ensayos, novelas) y discontinuos (gráficos, tablas, infografías), identificación de la intención del autor, y reflexión sobre el contenido.</li>
+                        <li>**Matemáticas:** Estadística (moda, mediana, media, percentiles, varianza), regla de tres, porcentajes, funciones, geometría básica (áreas, volúmenes) y combinatoria.</li>
+                        <li>**Sociales y Ciudadanas:** Constitución Política de Colombia (derechos fundamentales y deberes), mecanismos de participación ciudadana (tutela, habeas corpus), historia de Colombia y problemáticas sociales contemporáneas.</li>
+                        <li>**Ciencias Naturales:** Biología (genética, ecología, ecosistemas), Química (estequiometría, nomenclatura, tabla periódica), Física (movimiento, energía, ondas) y el enfoque CTS (Ciencia, Tecnología y Sociedad).</li>
+                        <li>**Inglés:** Vocabulario y gramática básicos, lectura de avisos y descripciones, y comprensión de textos cortos.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="plan" class="content-section">
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <h2 class="text-2xl font-bold text-teal-800 mb-2 text-center">Plan de Estudio Intensivo: 8 Mañanas</h2>
+                <p class="text-gray-600 mb-6 text-center max-w-2xl mx-auto">Este es un plan flexible. ¡Adáptalo a tus fortalezas! Haz clic en cada día para ver las tareas. La clave es la constancia y el estudio inteligente. ¡No olvides usar tu <a href="https://drive.google.com/drive/folders/1MCDXXeGNfc8wj-qkG0EBjPZDfZ7WTeb6?usp=sharing" target="_blank" class="text-blue-600 hover:underline">carpeta de Google Drive</a> como material de apoyo!</p>
+                <div class="flex flex-wrap justify-center gap-2 mb-6">
+                </div>
+                <div id="plan-details" class="bg-gray-50 p-6 rounded-lg min-h-[200px]">
+                </div>
+            </div>
+        </section>
+
+        <section id="herramientas" class="content-section">
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <h2 class="text-2xl font-bold text-teal-800 mb-2 text-center">Técnicas de Estudio y Examen</h2>
+                <p class="text-gray-600 mb-6 text-center max-w-2xl mx-auto">No se trata de estudiar más, sino de estudiar mejor. Usa estas herramientas para que tu aprendizaje sea más efectivo y menos agotador.</p>
+
+                <div class="mb-8 p-6 bg-teal-50 rounded-lg text-center">
+                    <h3 class="text-xl font-bold text-teal-700 mb-3">Cronómetro Pomodoro (30 minutos)</h3>
+                    <div class="text-6xl font-mono text-teal-800 mb-4" id="timer">30:00</div>
+                    <div class="space-x-4">
+                        <button id="start-pomodoro" class="bg-teal-600 text-white px-6 py-2 rounded-full hover:bg-teal-700 transition">Iniciar</button>
+                        <button id="pause-pomodoro" class="bg-amber-500 text-white px-6 py-2 rounded-full hover:bg-amber-600 transition">Pausar</button>
+                        <button id="reset-pomodoro" class="bg-red-500 text-white px-6 py-2 rounded-full hover:bg-red-600 transition">Reiniciar</button>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-3">¡Recuerda tomar descansos de 5 minutos después de cada Pomodoro y uno más largo (20-30 min) después de 4 ciclos!</p>
+                </div>
+                <div id="tools-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+            </div>
+        </section>
+
+        <section id="recursos" class="content-section">
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <h2 class="text-2xl font-bold text-teal-800 mb-2 text-center">Recursos y Simulacros Gratuitos</h2>
+                <p class="text-gray-600 mb-6 text-center max-w-2xl mx-auto">La práctica hace al maestro. Usa estas plataformas para hacer simulacros, familiarizarte con las preguntas y medir tu progreso. ¡No olvides tu <a href="https://drive.google.com/drive/folders/1MCDXXeGNfc8wj-qkG0EBjPZDfZ7WTeb6?usp=sharing" target="_blank" class="text-blue-600 hover:underline">carpeta de Google Drive</a>!</p>
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Simulacros y Plataformas de Práctica</h3>
+                <div id="resources-list" class="space-y-4 mb-8">
+                </div>
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Videos de Repaso por Materia</h3>
+                <div id="video-resources-list" class="space-y-6">
+                </div>
+            </div>
+        </section>
+
+        <section id="zen" class="content-section">
+            <div class="bg-white p-6 rounded-lg shadow-sm">
+                <h2 class="text-2xl font-bold text-teal-800 mb-2 text-center">Mantén la Calma y Confía en Ti</h2>
+                <p class="text-gray-600 mb-6 text-center max-w-2xl mx-auto">Tu bienestar es tan importante como el estudio. Una mente tranquila y un cuerpo descansado rinden mucho más.</p>
+                <div id="zen-list" class="space-y-6">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center mt-12 text-gray-500 text-sm">
+        <p>Creado con cariño para Yuli. ¡Mucho éxito en tu examen!</p>
+        <p class="mt-2"><a href="https://g.co/gemini/share/19027780b75a" target="_blank" class="text-blue-600 hover:underline">Volver a la conversación con Gemini</a></p>
+    </footer>
+</div>
+
+<script>
+    // Usa un evento DOMContentLoaded para asegurarte de que el HTML esté cargado antes de ejecutar el script
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Datos para el contenido de la página
+        const appData = {
+            questions: {
+                labels: ['Lectura Crítica', 'Matemáticas', 'Sociales y Ciudadanas', 'Ciencias Naturales', 'Inglés'],
+                data: [41, 50, 50, 58, 55]
+            },
+            studyPlan: [
+                { day: 1, title: 'Diagnóstico y Lectura Crítica', tasks: [
+                    '<strong>Mañana 1: Diagnóstico:</strong> Haz un simulacro corto (p. ej., de 30 preguntas de cada área) para identificar tus fortalezas y debilidades. No te preocupes por el puntaje, es solo para saber en qué enfocarte.',
+                    '<strong>Mañana 2: Lectura Crítica:</strong> Enfócate en los tipos de texto (argumentativos, narrativos, expositivos) y en cómo identificar la tesis, los argumentos y la intención del autor. <br><i>Video sugerido: <a href="https://www.youtube.com/watch?v=kYJ40-4X_18" target="_blank" class="text-blue-600 hover:underline">ICFES Lectura Crítica: Temas Clave y Estrategias</a></i>',
+                    '<strong>Tarde/Noche:</strong> Repaso de los conceptos básicos de Lectura Crítica. Intenta hacer una autoevaluación del simulacro que hiciste en la mañana.'
+                ]},
+                { day: 2, title: 'Matemáticas y Sociales', tasks: [
+                    '<strong>Mañana 1: Matemáticas:</strong> Repasa la resolución de problemas de aritmética y álgebra, prestando especial atención a la regla de tres, porcentajes, y ecuaciones lineales. Revisa el manejo de la información en tablas y gráficos. <br><i>Video sugerido: <a href="https://www.youtube.com/watch?v=vzJMMz5iz5E" target="_blank" class="text-blue-600 hover:underline">Matemáticas ICFES: Porcentajes y Estadística</a></i>',
+                    '<strong>Mañana 2: Sociales y Ciudadanas:</strong> Concéntrate en la Constitución Política de Colombia, los derechos fundamentales y los mecanismos de participación ciudadana como la tutela y el voto. <br><i>Video sugerido: <a href="https://www.youtube.com/watch?v=S6" target="_blank" class="text-blue-600 hover:underline">Temas de Ciencias Sociales para el ICFES</a></i>',
+                    '<strong>Tarde/Noche:</strong> Práctica con preguntas de Matemáticas y Sociales de exámenes anteriores. Usa la técnica Pomodoro.'
+                ]},
+                { day: 3, title: 'Ciencias Naturales e Inglés', tasks: [
+                    '<strong>Mañana 1: Ciencias Naturales:</strong> Estudia los conceptos clave de Biología (célula, genética, ecología) y Química (tabla periódica, nomenclatura básica). No te enredes en detalles complejos. <br><i>Video sugerido: <a href="https://www.youtube.com/watch?v=7330370142062316806" target="_blank" class="text-blue-600 hover:underline">Temas de Ciencias Naturales para el ICFES</a></i>',
+                    '<strong>Mañana 2: Inglés:</strong> Repasa vocabulario básico, verbos regulares e irregulares y la estructura de oraciones simples. Practica la lectura de avisos y descripciones cortas. <br><i>Video sugerido: <a href="https://www.youtube.com/watch?v=CKc_iP3esbw" target="_blank" class="text-blue-600 hover:underline">Temas de Inglés para el ICFES</a></i>',
+                    '<strong>Tarde/Noche:</strong> Dedica un tiempo a la lectura de un texto en inglés y a la creación de fichas de estudio con el nuevo vocabulario.'
+                ]},
+                { day: 4, title: 'Repaso y Simulacro Corto', tasks: [
+                    '<strong>Mañana 1: Repaso General:</strong> Dedica esta mañana a repasar las áreas en las que obtuviste un puntaje más bajo en el simulacro inicial. Usa tus mapas mentales y fichas de estudio.',
+                    '<strong>Mañana 2: Simulacro Corto:</strong> Haz un simulacro de una sola sesión (p. ej., la primera o la segunda) para familiarizarte con el ritmo y el tiempo de respuesta.',
+                    '<strong>Tarde/Noche:</strong> Descanso activo. Sal a caminar o haz algo que te relaje para despejar la mente.'
+                ]},
+                { day: 5, title: 'Matemáticas y Lectura Crítica', tasks: [
+                    '<strong>Mañana 1: Matemáticas Avanzadas:</strong> Concéntrate en temas como estadística (medidas de tendencia central y dispersión), probabilidad, y geometría. Revisa problemas de aplicación. <br><i>Video sugerido: <a href="https://www.youtube.com/watch?v=LUfGg9gRmrM" target="_blank" class="text-blue-600 hover:underline">Matemáticas ICFES: Funciones y Geometría</a></i>',
+                    '<strong>Mañana 2: Lectura Crítica Avanzada:</strong> Practica la reflexión y evaluación de textos. ¿Cuál es el tono del autor? ¿Qué suposiciones hace? ¿Cómo se podría contrarrestar su argumento?',
+                    '<strong>Tarde/Noche:</strong> Revisa las preguntas de simulacro que fallaste en estas áreas e intenta entender el porqué de la respuesta correcta.'
+                ]},
+                { day: 6, title: 'Simulacro Real y Análisis', tasks: [
+                    '<strong>Mañana 1: Simulacro Completo:</strong> Realiza un simulacro completo de 4 horas y 30 minutos por sesión (como si fuera el día del examen). Es crucial que lo hagas en un ambiente sin distracciones.',
+                    '<strong>Mañana 2: Análisis Detallado:</strong> No basta con saber el puntaje. Analiza cada pregunta que respondiste mal y entiende tu error. ¿Fue por falta de conocimiento? ¿Mala interpretación? ¿Falta de tiempo?',
+                    '<strong>Tarde/Noche:</strong> Repasa los temas de las preguntas que fallaste en el simulacro.'
+                ]},
+                { day: 7, title: 'Foco Intensivo en Debilidades', tasks: [
+                    '<strong>Mañana 1: Foco Intensivo:</strong> Dedica toda la mañana a repasar los temas más difíciles o en los que fallaste en el simulacro de ayer. <br><i>Video sugerido: <a href="https://www.youtube.com/watch?v=videoseries?list=PLO18XsngbIDZ04mrYJiVV9jKuhVmBtQi7" target="_blank" class="text-blue-600 hover:underline">Playlist de Matemáticas ICFES</a></i>',
+                    '<strong>Mañana 2: Estrategias de Examen:</strong> Practica las técnicas de descarte y manejo del tiempo con preguntas que sabes que son difíciles. <br><i>Video sugerido: <a href="https://www.youtube.com/watch?v=ImrJlcUcoHg" target="_blank" class="text-blue-600 hover:underline">El Método Feynman</a></i>',
+                    '<strong>Tarde/Noche:</strong> Descanso total, buena alimentación, y preparación mental para el día del examen. ¡Nada de estudio intenso!'
+                ]},
+                { day: 8, title: 'Últimos Detalles y Descanso', tasks: [
+                    '<strong>Mañana 1: Repaso Ligero:</strong> Revisa tus fichas de estudio, mapas mentales o el resumen que hiciste de los temas clave. No intentes aprender nada nuevo.',
+                    '<strong>Mañana 2: Relajación:</strong> Dedica este tiempo a relajarte. Escucha música, medita, o haz un ejercicio de respiración. La confianza en ti misma es lo más importante ahora.',
+                    '<strong>Tarde/Noche:</strong> Descanso total, buena alimentación, y preparación mental para el día del examen. ¡Nada de estudio intenso!'
+                ]}
+            ],
+            tools: [
+                {
+                    icon: '⏳',
+                    title: 'Técnica Pomodoro',
+                    description: 'Divide tu tiempo de estudio en intervalos de 25 minutos de concentración intensa, seguidos de 5 minutos de descanso. Después de cuatro ciclos, toma un descanso más largo (15-30 minutos). Esto mejora el enfoque y evita el agotamiento mental.',
+                    videoUrl: 'https://www.youtube.com/embed/ImrJlcUcoHg'
+                },
+                {
+                    icon: '🧠',
+                    title: 'Método Feynman',
+                    description: 'Para entender un tema a fondo, intenta explicarlo con tus propias palabras, como si se lo enseñaras a alguien que no sabe nada. Si encuentras dificultades, es una señal de que necesitas repasar esa parte. Luego, simplifica la explicación. Esto te ayuda a consolidar el conocimiento.',
+                    videoUrl: 'https://www.youtube.com/embed/s80tX7x497M'
+                },
+                {
+                    icon: '🃏',
+                    title: 'Fichas de Estudio (Flashcards)',
+                    description: 'Crea tarjetas con un concepto o pregunta en un lado y la respuesta en el otro. Úsalas para el repaso activo, intentando recordar la información antes de voltear la tarjeta. Son ideales para memorizar definiciones, fórmulas o datos clave.',
+                    videoUrl: 'https://www.youtube.com/embed/QpuHkjArsDs'
+                },
+                {
+                    icon: '🔗',
+                    title: 'Mnemotecnia',
+                    description: 'Asocia información compleja o difícil de recordar con imágenes, palabras clave, acrónimos o frases divertidas. Cuanto más vívida y emocional sea la asociación, más fácil será recordarla. Es muy útil para listas o secuencias.',
+                    videoUrl: 'https://www.youtube.com/embed/hLzbtp098K4'
+                },
+                {
+                    icon: '🗺️',
+                    title: 'Mapas Mentales',
+                    description: 'Organiza la información de forma visual. Empieza con una idea central y dibuja ramas para las ideas secundarias y terciarias. Usa colores, imágenes y palabras clave. Ayudan a visualizar las relaciones entre conceptos y a estructurar el conocimiento.',
+                    videoUrl: 'https://www.youtube.com/embed/QJekYAIentM'
+                },
+                {
+                    icon: '🗑️',
+                    title: 'Regla del Descarte',
+                    description: 'En preguntas de selección múltiple, si no estás segura de la respuesta correcta, elimina sistemáticamente las opciones que sabes que son incorrectas. Esto aumenta tus probabilidades de acertar. A veces, la respuesta se deduce por lógica, no solo por conocimiento directo.',
+                    videoUrl: 'https://www.youtube.com/embed/dnFfTIYaxjs'
+                }
+            ],
+            resources: [
+                { title: 'Simulacro ICFES Saber 11° - RedSaber', description: 'Plataforma con preguntas gratuitas y material interactivo. Muy útil para identificar debilidades.', url: 'https://redsaber.com/simulacros' },
+                { title: 'Caja de Herramientas ICFES', description: 'El recurso oficial del ICFES con cuadernillos de preguntas reales y ejemplos explicados.', url: 'https://www.icfes.gov.co/caja-de-herramientas-saber-11/' },
+                { title: 'Simuladores y Clases Online - alaU', description: 'Dos simulacros gratuitos por materia y acceso a video clases grabadas 24/7.', url: 'https://alau.org/curso-icfes-gratis' },
+                { title: 'Pre-ICFES Interactivo - Colombia Aprende', description: 'Simulacro para evaluar conocimientos y familiarizarse con la metodología del examen.', url: 'https://aprende.colombiaaprende.edu.co/preicfes' }
+            ],
+            videoResources: {
+                "Lectura Crítica": [
+                    { title: 'ICFES Lectura Crítica: Temas Clave y Estrategias', url: 'https://www.youtube.com/embed/kYJ40-4X_18' },
+                    { title: 'ICFES | Solución Lectura Crítica 2022 (1a Sesión)', url: 'https://www.youtube.com/embed/zqAZMi7a9XY' }
+                ],
+                "Matemáticas": [
+                    { title: 'Matemáticas ICFES 2021: Porcentajes y Estadística', url: 'https://www.youtube.com/embed/vzJMMz5iz5E' },
+                    { title: 'Matemáticas ICFES 2021: Funciones y Geometría', url: 'https://www.youtube.com/embed/LUfGg9gRmrM' },
+                    { title: 'Matemáticas ICFES (Playlist 1000ton Cesar)', url: 'https://www.youtube.com/embed/videoseries?list=PLO18XsngbIDZ04mrYJiVV9jKuhVmBtQi7' }
+                ],
+                "Sociales y Ciudadanas": [
+                    { title: 'Temas de Ciencias Sociales para el ICFES', url: 'https://www.youtube.com/embed/S6' },
+                    { title: 'Temas que salieron en el ICFES version Sociales #2023 (Filaddco)', url: 'https://www.youtube.com/embed/7473722971271630129' }
+                ],
+                "Ciencias Naturales": [
+                    { title: 'Temas de Ciencias Naturales para el ICFES 2024 (Filaddco)', url: 'https://www.youtube.com/embed/7330370142062316806' }
+                ],
+                "Inglés": [
+                    { title: 'Temas de Inglés para el ICFES 2024 (Filaddco)', url: 'https://www.youtube.com/embed/CKc_iP3esbw' },
+                    { title: 'Pruebas Saber 11° Inglés (Playlist Francisco Ochoa)', url: 'https://www.youtube.com/embed/videoseries?list=PLgrNDDl9MxYm44kNeddKbgborC0QHDKHa' }
+                ]
+            },
+            zenTips: [
+                { icon: '🍃', title: 'Respira Hondo', description: 'Cuando sientas estrés, haz una pausa. Inhala profundamente por la nariz, mantén el aire unos segundos y exhala lentamente por la boca. Repite 3-5 veces.' },
+                { icon: '😴', title: 'Duerme Bien', description: 'Asegúrate de dormir entre 7 y 9 horas. El sueño es esencial para consolidar la memoria y rendir al máximo.' },
+                { icon: '🧘', title: 'Actividad Física', description: 'Un poco de ejercicio, aunque sea una caminata corta, ayuda a liberar el estrés y a oxigenar tu cerebro.' },
+                { icon: '🍎', title: 'Buena Alimentación', description: 'Come de forma balanceada y mantente hidratada. Evita la cafeína y los azúcares excesivos que pueden aumentar la ansiedad.' }
+            ]
+        };
+
+        // Lógica de navegación y contenido dinámico
+        const navButtons = document.querySelectorAll('.nav-button');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.dataset.target;
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                contentSections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === targetId) {
+                        section.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // Gráfico de preguntas
+        const ctx = document.getElementById('questionsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: appData.questions.labels,
+                datasets: [{
+                    data: appData.questions.data,
+                    backgroundColor: ['#0d9488', '#2dd4bf', '#a5f3fc', '#06b6d4', '#67e8f9'],
+                    borderColor: '#FDFBF8',
+                    borderWidth: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { size: 12 },
+                            color: '#3f3f46'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed + ' preguntas';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Plan de estudio
+        const planButtonsContainer = document.querySelector('.flex-wrap.justify-center.gap-2.mb-6');
+        const planDetailsContainer = document.getElementById('plan-details');
+        appData.studyPlan.forEach(dayInfo => {
+            const button = document.createElement('button');
+            button.className = 'plan-day-btn px-4 py-2 rounded-full text-sm font-semibold bg-gray-200 text-gray-700';
+            button.textContent = `Día ${dayInfo.day}`;
+            button.dataset.day = dayInfo.day;
+            planButtonsContainer.appendChild(button);
+        });
+
+        const planDayButtons = document.querySelectorAll('.plan-day-btn');
+        planDayButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                planDayButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                const dayData = appData.studyPlan.find(d => d.day == button.dataset.day);
+                planDetailsContainer.innerHTML = `
+                    <h3 class="font-bold text-lg mb-3 text-teal-700">${dayData.title}</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-600">
+                        ${dayData.tasks.map(task => `<li>${task}</li>`).join('')}
+                    </ul>
+                `;
+            });
+        });
+        if (planDayButtons.length > 0) {
+            planDayButtons[0].click();
+        }
+
+        // Técnicas de estudio
+        const toolsGrid = document.getElementById('tools-grid');
+        appData.tools.forEach(tool => {
+            toolsGrid.innerHTML += `
+                <div class="tool-card bg-gray-50 p-6 rounded-lg">
+                    <div class="text-3xl mb-3">${tool.icon}</div>
+                    <h3 class="font-bold text-lg text-teal-700 mb-2">${tool.title}</h3>
+                    <p class="text-gray-600 text-sm mb-3">${tool.description}</p>
+                    ${tool.videoUrl? `<div class="aspect-video w-full"><iframe src="${tool.videoUrl}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-full rounded-md"></iframe></div>` : ''}
+                </div>
+            `;
+        });
+
+        // Recursos y simulacros
+        const resourcesList = document.getElementById('resources-list');
+        appData.resources.forEach(resource => {
+            resourcesList.innerHTML += `
+                <a href="${resource.url}" target="_blank" rel="noopener noreferrer" class="block tool-card bg-white p-4 rounded-lg border border-gray-200 hover:border-teal-500">
+                    <h3 class="font-bold text-teal-700">${resource.title}</h3>
+                    <p class="text-sm text-gray-600">${resource.description}</p>
+                </a>
+            `;
+        });
+
+        // Videos de repaso
+        const videoResourcesList = document.getElementById('video-resources-list');
+        for (const category in appData.videoResources) {
+            videoResourcesList.innerHTML += `
+                <h4 class="text-lg font-semibold text-gray-700 mt-6 mb-3">${category}</h4>
+                <div class="video-grid">
+                    ${appData.videoResources[category].map(video => `
+                        <div class="video-item">
+                            <iframe src="${video.url}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            <div class="p-3">
+                                <p class="text-sm font-medium text-gray-800">${video.title}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        });
+
+        // Consejos Modo Zen
+        const zenList = document.getElementById('zen-list');
+        appData.zenTips.forEach(tip => {
+            zenList.innerHTML += `
+                <div class="flex items-start gap-4">
+                    <div class="text-3xl bg-teal-100 p-3 rounded-full">${tip.icon}</div>
+                    <div>
+                        <h3 class="font-bold text-teal-700">${tip.title}</h3>
+                        <p class="text-gray-600">${tip.description}</p>
+                    </div>
+                </div>
+            `;
+        });
+
+        // Lógica del Cronómetro Pomodoro
+        const timerDisplay = document.getElementById('timer');
+        const startButton = document.getElementById('start-pomodoro');
+        const pauseButton = document.getElementById('pause-pomodoro');
+        const resetButton = document.getElementById('reset-pomodoro');
+
+        let timerInterval;
+        let timeLeft = 30 * 60;
+        let isPaused = true;
+        let isBreak = false;
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            timerDisplay.textContent = formatTime(timeLeft);
+        }
+
+        function startTimer() {
+            if (!isPaused) return;
+            isPaused = false;
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    if (!isBreak) {
+                        alert('¡Tiempo de Pomodoro terminado! Es hora de un descanso de 5 minutos.');
+                        timeLeft = 5 * 60;
+                        isBreak = true;
+                    } else {
+                         alert('¡Descanso terminado! Es hora de volver a estudiar.');
+                         timeLeft = 30 * 60;
+                         isBreak = false;
+                    }
+                    isPaused = true;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            isPaused = true;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 30 * 60;
+            isPaused = true;
+            isBreak = false;
+            updateTimerDisplay();
+        }
+
+        startButton.addEventListener('click', startTimer);
+        pauseButton.addEventListener('click', pauseTimer);
+        resetButton.addEventListener('click', resetTimer);
+        updateTimerDisplay();
+    });
+</script>
